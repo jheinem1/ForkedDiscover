@@ -17,7 +17,7 @@ jobs:
         run: dnf -y install dnf-plugins-core git rpm-build
 
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install build dependencies
         run: dnf -y builddep packaging/fedora/discover-flatpak-only.spec
@@ -32,7 +32,7 @@ jobs:
           test -x /usr/bin/plasma-discover
 
       - name: Upload RPM artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: fedora-rpm
           path: |
