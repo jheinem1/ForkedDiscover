@@ -41,6 +41,13 @@ DiscoverBackendsFactory::DiscoverBackendsFactory()
 
 QVector<AbstractResourcesBackend *> DiscoverBackendsFactory::backend(const QString &name) const
 {
+#if DISCOVER_FLATPAK_ONLY
+    if (name != QLatin1String("flatpak-backend")) {
+        qCWarning(LIBDISCOVER_LOG) << "Ignoring non-Flatpak backend in Flatpak-only build:" << name;
+        return {};
+    }
+#endif
+
     if (QDir::isAbsolutePath(name) && QStandardPaths::isTestModeEnabled()) {
         return backendForFile(name, QFileInfo(name).fileName());
     } else {
@@ -80,6 +87,12 @@ QVector<AbstractResourcesBackend *> DiscoverBackendsFactory::backendForFile(cons
 
 QStringList DiscoverBackendsFactory::allBackendNames(bool whitelist, bool allowDummy) const
 {
+#if DISCOVER_FLATPAK_ONLY
+    Q_UNUSED(whitelist)
+    Q_UNUSED(allowDummy)
+    return {QStringLiteral("flatpak-backend")};
+#endif
+
     if (whitelist) {
         QStringList whitelistNames = *s_requestedBackends;
         if (s_isFeedback || !whitelistNames.isEmpty())
@@ -144,5 +157,10 @@ void DiscoverBackendsFactory::processCommandLine(QCommandLineParser *parser, boo
             backend.append(QLatin1String("-backend"));
         }
     }
+#if DISCOVER_FLATPAK_ONLY
+    backends.removeIf([](const QString &backend) {
+        return backend != QLatin1String("flatpak-backend");
+    });
+#endif
     *s_requestedBackends = backends;
 }

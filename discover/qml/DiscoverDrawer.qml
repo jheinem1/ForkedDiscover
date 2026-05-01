@@ -148,19 +148,29 @@ Kirigami.GlobalDrawer {
             Component {
                 id: updatesCountLabel
 
-                Kirigami.Badge {
+                QQC2.Label {
                     visible: Discover.ResourcesModel.updatesCount > 0
 
-                    type: Discover.ResourcesModel.hasSecurityUpdates
-                        ? Kirigami.Badge.Type.Warning
-                        : Kirigami.Badge.Type.Information
-
                     text: Discover.ResourcesModel.updatesCount
+                    color: "white"
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    font: Kirigami.Theme.smallFont
+                    leftPadding: Kirigami.Units.smallSpacing
+                    rightPadding: Kirigami.Units.smallSpacing
+                    topPadding: 1
+                    bottomPadding: 1
+                    background: Rectangle {
+                        radius: height / 2
+                        color: Discover.ResourcesModel.hasSecurityUpdates
+                            ? Kirigami.Theme.negativeTextColor
+                            : Kirigami.Theme.highlightColor
+                    }
 
                     QQC2.ToolTip.text: Discover.ResourcesModel.hasSecurityUpdates
                         ? i18n("Security updates available")
                         : i18n("Updates available")
-                    QQC2.ToolTip.visible: activeFocus || hovered
+                    QQC2.ToolTip.visible: activeFocus
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
 
                 }

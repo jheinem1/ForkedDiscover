@@ -93,16 +93,29 @@ BasicAbstractCard {
                 anchors.right: parent.right
                 active: root.appIsFromNonDefaultBackend
                 visible: active
-                sourceComponent: Kirigami.Badge {
-                    padding: 0
-                    icon.width: root.nonDefaultBackendLogoSize
-                    icon.height: root.nonDefaultBackendLogoSize
-                    icon.source: root.application.sourceIcon
-                    customColor: "white" // Backend logos aren't color-scheme-aware
+                sourceComponent: Rectangle {
+                    implicitWidth: root.nonDefaultBackendLogoSize + (Kirigami.Units.smallSpacing * 2)
+                    implicitHeight: implicitWidth
+                    radius: width / 2
+                    color: Kirigami.Theme.backgroundColor
+                    border.color: Kirigami.Theme.disabledTextColor
+
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        width: root.nonDefaultBackendLogoSize
+                        height: root.nonDefaultBackendLogoSize
+                        source: root.application.sourceIcon
+                    }
 
                     QQC2.ToolTip.text: root.application.backend.displayName
-                    QQC2.ToolTip.visible: hovered || activeFocus
+                    QQC2.ToolTip.visible: badgeMouseArea.containsMouse || activeFocus
                     QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+
+                    MouseArea {
+                        id: badgeMouseArea
+                        anchors.fill: parent
+                        hoverEnabled: true
+                    }
                 }
             }
         }

@@ -12,6 +12,7 @@
 #include "LimitedRowCountProxyModel.h"
 #include "OdrsAppsModel.h"
 #include "UnityLauncher.h"
+#include <DiscoverConfig.h>
 #include <Transaction/TransactionModel.h>
 
 // Qt includes
@@ -414,8 +415,12 @@ void DiscoverObject::openApplication(const QUrl &url)
                         delete timeout;
                     }
                 } else if (url.scheme() == QLatin1String("snap")) {
+#if DISCOVER_FLATPAK_ONLY
+                    showError(i18n("This Discover build only supports Flatpak applications"));
+#else
                     openApplication(QUrl(QStringLiteral("appstream://org.kde.discover.snap")));
                     showError(i18n("Please make sure Snap support is installed"));
+#endif
                 } else {
                     const QString errorText = i18n(
                         "The requested application could not be found "

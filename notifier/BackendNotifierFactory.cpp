@@ -9,6 +9,7 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QPluginLoader>
 
 using namespace Qt::StringLiterals;
@@ -24,6 +25,11 @@ QList<BackendNotifierModule *> BackendNotifierFactory::allBackends() const
         QDir dir(path + QStringLiteral("/discover-notifier/"));
         const auto files = dir.entryList(QDir::Files);
         for (const QString &file : files) {
+#if DISCOVER_FLATPAK_ONLY
+            if (QFileInfo(file).baseName() != QLatin1String("FlatpakNotifier")) {
+                continue;
+            }
+#endif
             QString fullPath = dir.absoluteFilePath(file);
             QPluginLoader loader(fullPath);
             loader.load();

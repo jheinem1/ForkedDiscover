@@ -1,0 +1,40 @@
+name: Fedora RPM
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-rpm:
+    runs-on: ubuntu-latest
+    container: fedora:rawhide
+
+    steps:
+      - name: Install packaging tools
+        run: dnf -y install dnf-plugins-core git rpm-build
+
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: dnf -y builddep packaging/fedora/discover-flatpak-only.spec
+
+      - name: Build RPM
+        run: packaging/fedora/build-rpm.sh
+
+      - name: Install and smoke-test RPM
+        run: |
+          dnf -y install .rpm-work/RPMS/*/plasma-discover-flatpak-only-[0-9]*.rpm
+          rpm -q plasma-discover-flatpak-only
+          test -x /usr/bin/plasma-discover
+
+      - name: Upload RPM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fedora-rpm
+          path: |
+            .rpm-work/RPMS/**/*.rpm
+            .rpm-work/SRPMS/**/*.rpm
