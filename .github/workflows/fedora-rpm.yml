@@ -10,7 +10,7 @@ on:
 jobs:
   build-rpm:
     runs-on: ubuntu-latest
-    container: fedora:rawhide
+    container: fedora:44
 
     steps:
       - name: Install packaging tools

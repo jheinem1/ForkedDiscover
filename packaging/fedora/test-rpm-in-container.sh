@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-IMAGE="${FEDORA_IMAGE:-fedora:rawhide}"
+IMAGE="${FEDORA_IMAGE:-fedora:44}"
 
 podman run --rm \
     --security-opt label=disable \
